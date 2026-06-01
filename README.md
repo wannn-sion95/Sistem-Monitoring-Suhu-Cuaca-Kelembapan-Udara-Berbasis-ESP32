@@ -69,7 +69,7 @@ Dashboard real-time berbasis **Next.js** untuk memantau kondisi tambak garam men
 
 # 🖼️ Dashboard Preview
 
-<img width="1459" height="937" alt="Screenshot 2026-06-01 153306" src="https://github.com/user-attachments/assets/ca49406a-4dc4-4266-827a-706f8a23251b" />
+<img width="1351" height="897" alt="Screenshot 2026-06-01 155616" src="https://github.com/user-attachments/assets/af6697e9-374d-4b56-a0ba-1e4743438f77" />
 
 
 > UI didesain dengan konsep:
