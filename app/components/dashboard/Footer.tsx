@@ -1,9 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Waves } from "lucide-react";
-
-// ─── Custom Brand Icons (Bypass Lucide-React limitation) ───────────────
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg
@@ -20,8 +17,6 @@ const GithubIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-// ─── Social links ─────────────────────────────────────────────────────────────
-
 const SOCIALS = [
   {
     icon: <GithubIcon className="h-4 w-4" />,
@@ -30,33 +25,23 @@ const SOCIALS = [
   },
 ];
 
-// ─── Component ───────────────────────────────────────────────────────────────
-
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <motion.footer
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.8, duration: 0.6 }}
-      className="glass-card mt-8 border-t border-slate-800/60 px-6 py-5"
-    >
+    <footer className="mt-8 border-t border-slate-200 bg-white px-6 py-5">
       <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* ── Left: Branding + copyright ── */}
         <div className="flex flex-col items-center sm:items-start gap-1">
           <div className="flex items-center gap-2">
-            <Waves className="h-4 w-4 text-cyan-500" />
-            <span className="font-display text-sm font-700 tracking-wide text-slate-300">
+            <Waves className="h-4 w-4 text-blue-500" />
+            <span className="font-display text-sm font-bold tracking-wide text-slate-800">
               ERK Group
             </span>
           </div>
-          <p className="font-display text-[11px] text-slate-600 text-center sm:text-left">
+          <p className="font-display text-[11px] font-medium text-slate-500 text-center sm:text-left">
             © {year} ERK Group · Tugas Akhir Praktikum Mikroprosesor & Antarmuka
           </p>
         </div>
-
-        {/* ── Right: Social icons ── */}
         <div className="flex items-center gap-2">
           {SOCIALS.map(({ icon, label, href }) => (
             <a
@@ -65,16 +50,13 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="group flex h-8 w-8 items-center justify-center rounded-xl
-                bg-slate-800/60 ring-1 ring-slate-700/40 text-slate-500
-                hover:bg-cyan-500/15 hover:text-cyan-400 hover:ring-cyan-500/30
-                transition-all duration-200"
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:ring-blue-200 transition-all duration-200"
             >
               {icon}
             </a>
           ))}
         </div>
       </div>
-    </motion.footer>
+    </footer>
   );
 }

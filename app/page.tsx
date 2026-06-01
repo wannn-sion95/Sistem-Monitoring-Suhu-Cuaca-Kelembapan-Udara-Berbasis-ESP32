@@ -84,11 +84,9 @@ export default function DashboardPage() {
             <p className="font-display text-[10px] font-600 uppercase tracking-[0.35em] text-slate-600">
               Pemantauan Real-time
             </p>
-            <h1 className="font-display text-2xl font-800 tracking-tight text-slate-100">
+            <h1 className="font-display text-2xl font-800 tracking-tight text-slate-900">
               Kondisi Suhu Cuaca{" "}
-              <span className="bg-linear-to-r from-cyan-400 to-sky-400 bg-clip-text text-transparent">
-                Tambak Garam
-              </span>
+              <span className="text-blue-600">Tambak Garam</span>
             </h1>
           </motion.div>
 

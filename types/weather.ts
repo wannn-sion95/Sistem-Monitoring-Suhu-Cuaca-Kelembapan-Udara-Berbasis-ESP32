@@ -8,33 +8,26 @@ export interface StatusConfig {
   type: "OPTIMAL" | "KRITIS" | "STABIL";
   label: string;
   sublabel: string;
-  accentColor: string;
+  instruction: string; // Teks instruksi langsung ke petani
   textClass: string;
   borderClass: string;
   bgClass: string;
-  glowClass: string;
-  ringClass: string;
+  iconColor: string;
 }
 
-// Batas minimum dan maksimum suhu (untuk animasi chart)
-export const TEMP_RANGE = {
-  min: 10,
-  max: 50,
-};
+export const TEMP_RANGE = { min: 10, max: 50 };
 
-// Logika Pakar Cuaca Tambak Garam
 export function getStatus(suhu: number, kelembapan: number): StatusConfig {
   if (suhu >= 32.0 && kelembapan <= 50.0) {
     return {
       type: "OPTIMAL",
       label: "SIAP PANEN",
-      sublabel: "Cuaca terik & kering. Sangat baik untuk kristalisasi.",
-      accentColor: "emerald",
-      textClass: "text-emerald-400",
-      borderClass: "border-emerald-500/40",
-      bgClass: "bg-emerald-500/10",
-      glowClass: "shadow-emerald-500/20",
-      ringClass: "ring-emerald-500/30",
+      sublabel: "Cuaca terik & kering.",
+      instruction: "Lanjutkan penjemuran. Cuaca sangat mendukung.",
+      textClass: "text-green-700",
+      borderClass: "border-green-200",
+      bgClass: "bg-green-50",
+      iconColor: "text-green-600",
     };
   }
 
@@ -42,25 +35,23 @@ export function getStatus(suhu: number, kelembapan: number): StatusConfig {
     return {
       type: "KRITIS",
       label: "WASPADA HUJAN",
-      sublabel: "Suhu dingin/sangat lembab. Antisipasi cuaca buruk!",
-      accentColor: "rose",
-      textClass: "text-rose-500",
-      borderClass: "border-rose-500/40",
-      bgClass: "bg-rose-500/10",
-      glowClass: "shadow-rose-500/20",
-      ringClass: "ring-rose-500/30",
+      sublabel: "Suhu dingin/udara sangat lembab.",
+      instruction: "TUTUP TERPAL SEKARANG! Potensi hujan turun.",
+      textClass: "text-red-700",
+      borderClass: "border-red-200",
+      bgClass: "bg-red-50",
+      iconColor: "text-red-600",
     };
   }
 
   return {
     type: "STABIL",
     label: "NORMAL",
-    sublabel: "Kondisi stabil. Lanjutkan pemantauan rutin.",
-    accentColor: "amber",
-    textClass: "text-amber-400",
-    borderClass: "border-amber-500/40",
-    bgClass: "bg-amber-500/10",
-    glowClass: "shadow-amber-500/20",
-    ringClass: "ring-amber-500/30",
+    sublabel: "Kondisi transisi.",
+    instruction: "Pantau berkala. Belum ada tindakan khusus.",
+    textClass: "text-orange-700",
+    borderClass: "border-orange-200",
+    bgClass: "bg-orange-50",
+    iconColor: "text-orange-600",
   };
 }

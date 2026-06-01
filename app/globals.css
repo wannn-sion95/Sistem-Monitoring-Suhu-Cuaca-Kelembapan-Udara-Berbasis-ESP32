@@ -1,68 +1,23 @@
-/* ─── Google Fonts ───────────────────────────────────────────────────────────
-   Syne        → headings / labels (distinctive, geometric, modern)
-   Space Mono  → big numeric readouts (monospaced, technical feel)
-   ─────────────────────────────────────────────────────────────────────────── */
-@import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap");
-
-/* ─── Tailwind v4 ────────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
-/* ─── Theme Tokens (v4 replaces tailwind.config.ts extend) ──────────────── */
 @theme {
-  /* Fonts */
-  --font-display: "Syne", sans-serif;
-  --font-mono-data: "Space Mono", monospace;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-mono-data: "Inter", system-ui, sans-serif;
 
-  /* Custom animations */
   --animate-blink-slow: blink-slow 2.4s ease-in-out infinite;
-  --animate-float: float 3.5s ease-in-out infinite;
-  --animate-wave-scroll: wave-scroll 6s linear infinite;
   --animate-ping-ring: ping-ring 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
-  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
-
-  /* Glow box-shadows */
-  --shadow-glow-cyan:
-    0 0 24px rgba(6, 182, 212, 0.25), 0 0 64px rgba(6, 182, 212, 0.06);
-  --shadow-glow-rose:
-    0 0 24px rgba(244, 63, 94, 0.25), 0 0 64px rgba(244, 63, 94, 0.06);
-  --shadow-glow-orange:
-    0 0 24px rgba(249, 115, 22, 0.25), 0 0 64px rgba(249, 115, 22, 0.06);
-  --shadow-glow-emerald:
-    0 0 24px rgba(16, 185, 129, 0.25), 0 0 64px rgba(16, 185, 129, 0.06);
-  --shadow-glow-amber:
-    0 0 24px rgba(245, 158, 11, 0.25), 0 0 64px rgba(245, 158, 11, 0.06);
 }
 
-/* ─── Keyframes ──────────────────────────────────────────────────────────── */
 @keyframes blink-slow {
   0%,
   100% {
     opacity: 1;
   }
   50% {
-    opacity: 0.1;
+    opacity: 0.2;
   }
 }
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes wave-scroll {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes ping-ring {
   75%,
   100% {
@@ -71,87 +26,12 @@
   }
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-/* ─── CSS Custom Properties (PURE DARK MODE) ────────────────────────────── */
 :root {
-  --bg-base: #020617;
-  --bg-card: rgba(15, 23, 42, 0.45);
-  --bg-card-hover: rgba(15, 23, 42, 0.65);
-  --border-subtle: rgba(148, 163, 184, 0.08);
-  --border-accent: rgba(148, 163, 184, 0.18);
-  --text-primary: #e2e8f0; /* Slate 200 */
-
-  /* Warna Aksen Neon Ringan */
-  --cyan: #06b6d4;
-  --cyan-soft: rgba(6, 182, 212, 0.1);
-  --cyan-glow: rgba(6, 182, 212, 0.15);
-
-  --rose: #f43f5e;
-  --rose-soft: rgba(244, 63, 94, 0.1);
-  --rose-glow: rgba(244, 63, 94, 0.15);
-
-  --orange: #f97316;
-  --orange-soft: rgba(249, 115, 22, 0.1);
-  --orange-glow: rgba(249, 115, 22, 0.15);
-
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.1);
-  --emerald-glow: rgba(16, 185, 129, 0.15);
-
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.1);
-  --amber-glow: rgba(245, 158, 11, 0.15);
-}
-
-/* ─── CSS Custom Properties (DARK MODE) ──────────────────────────────────── */
-.dark {
-  /* Warna Background Gelap Asli Lu */
-  --bg-base: #020617;
-  --bg-card: rgba(15, 23, 42, 0.65);
-  --bg-card-hover: rgba(15, 23, 42, 0.85);
-  --border-subtle: rgba(148, 163, 184, 0.08);
-  --border-accent: rgba(148, 163, 184, 0.15);
-  --text-primary: #e2e8f0; /* Slate 200 */
-
-  /* Warna Aksen Neon */
-  --cyan: #06b6d4;
-  --cyan-soft: rgba(6, 182, 212, 0.12);
-  --cyan-glow: rgba(6, 182, 212, 0.25);
-
-  --rose: #f43f5e;
-  --rose-soft: rgba(244, 63, 94, 0.12);
-  --rose-glow: rgba(244, 63, 94, 0.25);
-
-  --orange: #f97316;
-  --orange-soft: rgba(249, 115, 22, 0.12);
-  --orange-glow: rgba(249, 115, 22, 0.25);
-
-  --emerald: #10b981;
-  --emerald-soft: rgba(16, 185, 129, 0.12);
-  --emerald-glow: rgba(16, 185, 129, 0.25);
-
-  --amber: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.12);
-  --amber-glow: rgba(245, 158, 11, 0.25);
-}
-
-/* ─── Base Reset ─────────────────────────────────────────────────────────── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
+  /* Tema Terang Bersih ala Aplikasi Cuaca Standard */
+  --bg-base: #f8fafc; /* Latar belakang abu-abu sangat muda */
+  --bg-card: #ffffff; /* Kartu warna putih solid */
+  --border-subtle: #e2e8f0;
+  --text-primary: #0f172a;
 }
 
 body {
@@ -159,84 +39,14 @@ body {
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
-  background-image: radial-gradient(var(--cyan-glow) 1px, transparent 1px);
-  background-size: 28px 28px;
 }
 
-/* ─── Custom Scrollbar ───────────────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--cyan-glow);
-  border-radius: 99px;
-}
-
-/* ─── Utility Classes ─────────────────────────────────────────────────────── */
-
-/* Font helpers (used via className in TSX) */
-.font-display {
-  font-family: var(--font-display);
-}
-.font-mono-data {
-  font-family: "Space Mono", monospace;
-}
-
-/* Glassmorphism card */
+/* Kartu Putih Solid tanpa Blur/Kaca */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
-}
-.glass-card:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-accent);
-}
-
-/* Glow shadows */
-.glow-cyan {
-  box-shadow: var(--shadow-glow-cyan);
-}
-.glow-rose {
-  box-shadow: var(--shadow-glow-rose);
-}
-.glow-orange {
-  box-shadow: var(--shadow-glow-orange);
-}
-.glow-emerald {
-  box-shadow: var(--shadow-glow-emerald);
-}
-.glow-amber {
-  box-shadow: var(--shadow-glow-amber);
-}
-
-/* Skeleton shimmer */
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(30, 41, 59, 0.8) 25%,
-    rgba(51, 65, 85, 0.6) 50%,
-    rgba(30, 41, 59, 0.8) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
-}
-
-/* Named animation helpers */
-.animate-blink-slow {
-  animation: blink-slow 2.4s ease-in-out infinite;
-}
-.animate-float {
-  animation: float 3.5s ease-in-out infinite;
-}
-.animate-wave-scroll {
-  animation: wave-scroll 6s linear infinite;
-}
-.animate-ping-ring {
-  animation: ping-ring 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  border-radius: 1.5rem;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 2px 4px -2px rgba(0, 0, 0, 0.05);
 }
