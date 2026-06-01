@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BarChart2, Thermometer, Droplets, Info } from "lucide-react";
+import { BarChart2, Thermometer, Droplets, Info, Sun } from "lucide-react";
 import { useState, useEffect } from "react";
 import { WeatherData, TEMP_RANGE } from "@/types/weather";
 
@@ -14,44 +14,61 @@ function generateMockHistory(): WeatherData[] {
   return Array.from({ length: 20 }, (_, i) => ({
     suhu: 28 + Math.sin(i * 0.4) * 6 + Math.random() * 2,
     kelembapan: 55 + Math.cos(i * 0.3) * 18 + Math.random() * 4,
+    cahaya: 40 + Math.sin(i * 0.2) * 50 + Math.random() * 10,
     timestamp: new Date(now - (19 - i) * 5000).toISOString(),
   }));
 }
 
-function Bar({ suhu, kelembapan, index, total, isMock }: any) {
+// ─── INI FUNGSI BAR YANG GUA MAKSUD ───
+function Bar({ suhu, kelembapan, cahaya, index, total, isMock }: any) {
   const maxTemp = TEMP_RANGE?.max || 50;
   const tempPct = Math.min((suhu / maxTemp) * 100, 100);
   const humPct = Math.min(kelembapan, 100);
+  const lightPct = Math.min(cahaya || 0, 100); // Hitung persentase tinggi batang cahaya
   const isLatest = index === total - 1;
 
   return (
     <div className="group relative flex flex-col items-center gap-1 flex-1 min-w-0">
-      {/* Tooltip Light Mode */}
-      <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <div className="whitespace-nowrap rounded-xl bg-white px-3 py-2 text-[10px] font-bold ring-1 ring-slate-200 shadow-xl">
-          <p className="text-orange-600">🌡 {suhu.toFixed(1)}°C</p>
-          <p className="text-blue-600">💧 {kelembapan.toFixed(1)}%</p>
+      {/* Tooltip pas di-hover (Sekarang nampilin 3 data) */}
+      <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <div className="whitespace-nowrap rounded-xl bg-white px-3 py-2 text-[10px] font-bold ring-1 ring-slate-200 shadow-xl flex flex-col gap-0.5">
+          <p className="text-orange-600">🌡 {suhu?.toFixed(1) ?? 0}°C</p>
+          <p className="text-blue-600">💧 {kelembapan?.toFixed(1) ?? 0}%</p>
+          <p className="text-amber-500">☀️ {cahaya?.toFixed(1) ?? 0}%</p>
         </div>
         <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-white" />
       </div>
 
-      <div className="flex items-end gap-0.5 h-24 w-full">
+      {/* Kontainer 3 Batang Berdiri Jejeran */}
+      <div className="flex items-end gap-[1px] h-24 w-full">
+        {/* Batang 1: Suhu (Oranye) */}
         <motion.div
-          className={`flex-1 rounded-t-sm ${isMock ? "opacity-30" : "opacity-100"}
-            ${isLatest ? "ring-1 ring-orange-400" : ""} bg-orange-500`}
+          className={`flex-1 rounded-t-sm ${isMock ? "opacity-30" : "opacity-100"} ${isLatest ? "ring-1 ring-orange-400" : ""} bg-orange-500`}
           initial={{ height: 0 }}
           animate={{ height: `${tempPct}%` }}
           transition={{ duration: 0.6, delay: index * 0.03, ease: "easeOut" }}
           style={{ minHeight: "2px" }}
         />
+        {/* Batang 2: Kelembapan (Biru) */}
         <motion.div
-          className={`flex-1 rounded-t-sm ${isMock ? "opacity-30" : "opacity-100"}
-            ${isLatest ? "ring-1 ring-blue-400" : ""} bg-blue-500`}
+          className={`flex-1 rounded-t-sm ${isMock ? "opacity-30" : "opacity-100"} ${isLatest ? "ring-1 ring-blue-400" : ""} bg-blue-500`}
           initial={{ height: 0 }}
           animate={{ height: `${humPct}%` }}
           transition={{
             duration: 0.6,
             delay: index * 0.03 + 0.05,
+            ease: "easeOut",
+          }}
+          style={{ minHeight: "2px" }}
+        />
+        {/* Batang 3: Cahaya (Kuning) */}
+        <motion.div
+          className={`flex-1 rounded-t-sm ${isMock ? "opacity-30" : "opacity-100"} ${isLatest ? "ring-1 ring-amber-400" : ""} bg-amber-400`}
+          initial={{ height: 0 }}
+          animate={{ height: `${lightPct}%` }}
+          transition={{
+            duration: 0.6,
+            delay: index * 0.03 + 0.1,
             ease: "easeOut",
           }}
           style={{ minHeight: "2px" }}
@@ -99,14 +116,18 @@ export default function AnalyticsCard({ history }: AnalyticsCardProps) {
 
   const isMock = history?.length < 3;
   const displayData = isMock ? mockData : history.slice(-20);
-  const temps = displayData.map((d) => d.suhu);
-  const hums = displayData.map((d) => d.kelembapan);
+  const temps = displayData.map((d) => d.suhu || 0);
+  const hums = displayData.map((d) => d.kelembapan || 0);
 
-  const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
-  const maxTemp = Math.max(...temps);
-  const minTemp = Math.min(...temps);
-  const avgHum = hums.reduce((a, b) => a + b, 0) / hums.length;
-  const maxHum = Math.max(...hums);
+  const avgTemp = temps.length
+    ? temps.reduce((a, b) => a + b, 0) / temps.length
+    : 0;
+  const maxTemp = temps.length ? Math.max(...temps) : 0;
+  const minTemp = temps.length ? Math.min(...temps) : 0;
+  const avgHum = hums.length
+    ? hums.reduce((a, b) => a + b, 0) / hums.length
+    : 0;
+  const maxHum = hums.length ? Math.max(...hums) : 0;
 
   return (
     <div className="glass-card overflow-hidden p-6 transition-all duration-500">
@@ -126,7 +147,8 @@ export default function AnalyticsCard({ history }: AnalyticsCardProps) {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3">
+            {/* Legend Grafik */}
+            <div className="flex items-center gap-3 hidden sm:flex">
               <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                 <span className="h-2 w-2 rounded-sm bg-orange-500" />
                 Suhu
@@ -134,6 +156,10 @@ export default function AnalyticsCard({ history }: AnalyticsCardProps) {
               <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
                 <span className="h-2 w-2 rounded-sm bg-blue-500" />
                 Kelembaban
+              </span>
+              <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                <span className="h-2 w-2 rounded-sm bg-amber-400" />
+                Cahaya
               </span>
             </div>
             {isMock && (
@@ -170,6 +196,7 @@ export default function AnalyticsCard({ history }: AnalyticsCardProps) {
                     key={i}
                     suhu={d.suhu}
                     kelembapan={d.kelembapan}
+                    cahaya={d.cahaya} // Kirim data cahaya ke komponen batang
                     index={i}
                     total={displayData.length}
                     isMock={isMock}
@@ -184,10 +211,12 @@ export default function AnalyticsCard({ history }: AnalyticsCardProps) {
                 displayData.length - 1,
               ].map((idx) => (
                 <span key={idx} className="text-[9px] font-bold text-slate-400">
-                  {new Date(displayData[idx].timestamp).toLocaleTimeString(
-                    "id-ID",
-                    { hour: "2-digit", minute: "2-digit" },
-                  )}
+                  {displayData[idx]?.timestamp
+                    ? new Date(displayData[idx].timestamp).toLocaleTimeString(
+                        "id-ID",
+                        { hour: "2-digit", minute: "2-digit" },
+                      )
+                    : "--:--"}
                 </span>
               ))}
             </div>

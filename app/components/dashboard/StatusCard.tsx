@@ -20,7 +20,7 @@ export default function StatusCard({ data, isLoading }: StatusCardProps) {
     return <div className="glass-card h-64 animate-pulse bg-slate-100" />;
 
   const config: StatusConfig = data
-    ? getStatus(data.suhu, data.kelembapan)
+    ? getStatus(data.suhu, data.kelembapan, data.cahaya)
     : {
         type: "STABIL",
         label: "MENUNGGU",
@@ -88,6 +88,32 @@ export default function StatusCard({ data, isLoading }: StatusCardProps) {
           <div className="flex items-center gap-1.5 text-slate-600">
             <Droplets className="h-4 w-4" />
             <span className="font-bold">{data?.kelembapan ?? "--"}%</span>
+          </div>
+          {/* Tambahan Info Cahaya */}
+          <div className="flex items-center gap-1.5 text-slate-600 border-l border-slate-200 pl-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="lucide lucide-sun"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span className="font-bold">{data?.cahaya ?? "--"}%</span>
           </div>
         </div>
         <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">

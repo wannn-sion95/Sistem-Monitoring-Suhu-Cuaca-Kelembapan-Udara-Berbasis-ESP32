@@ -139,9 +139,9 @@ export default function DashboardPage() {
             transition={{ delay: 1, duration: 0.6 }}
             className="flex items-center justify-center gap-2 text-[11px] font-display text-slate-700"
           >
-            <span className="h-1 w-1 rounded-full bg-cyan-500/50" />
-            <span>Data diperbarui otomatis setiap 10 detik dari Backend</span>
-            <span className="h-1 w-1 rounded-full bg-cyan-500/50" />
+            <span className="h-1 w-1 rounded-full bg-cyan-900/50" />
+            <span>Data diperbarui otomatis setiap 5 detik dari Backend</span>
+            <span className="h-1 w-1 rounded-full bg-cyan-900/50" />
           </motion.div>
         </div>
       </main>

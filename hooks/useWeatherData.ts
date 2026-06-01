@@ -1,18 +1,20 @@
 import { useState, useEffect, useCallback } from "react";
 import { WeatherData } from "@/types/weather";
 
-// Fungsi membuat riwayat awal dengan variasi acak yang luas agar mencakup 3 kondisi
 function generateInitialMock(): WeatherData[] {
   const now = Date.now();
   return Array.from({ length: 20 }, (_, i) => {
-    // Memperluas jangkauan suhu (23 - 36) dan kelembapan (40 - 85)
     const suhu = Number((23 + (i % 3) * 4.5 + Math.random() * 2).toFixed(1));
     const kelembapan = Number(
       (40 + (i % 3) * 15 + Math.random() * 5).toFixed(1),
     );
+    // Tambahan: Generate data cahaya awal
+    const cahaya = Number((30 + (i % 3) * 25 + Math.random() * 10).toFixed(1));
+
     return {
       suhu,
       kelembapan,
+      cahaya,
       timestamp: new Date(now - (19 - i) * 5000).toISOString(),
     };
   });
@@ -27,7 +29,6 @@ export function useWeatherData() {
 
   const refresh = useCallback(() => {
     setIsLoading(true);
-
     const initialTimer = setTimeout(() => {
       const initialHistory = generateInitialMock();
       setHistory(initialHistory);
@@ -36,7 +37,6 @@ export function useWeatherData() {
       setIsLoading(false);
       setIsError(false);
     }, 800);
-
     return () => clearTimeout(initialTimer);
   }, []);
 
@@ -45,30 +45,33 @@ export function useWeatherData() {
       refresh();
     }, 0);
 
-    // Simulasi generator cuaca dinamis yang berganti-ganti di 3 zona kondisi
     const interval = setInterval(() => {
-      // Kita buat pengondisian acak agar bisa berpindah di antara 3 status utama
       const rollDice = Math.random();
       let suhu = 29.5;
       let kelembapan = 60.0;
+      let cahaya = 50.0; // Default transisi
 
       if (rollDice < 0.33) {
-        // 1. Memicu Kondisi OPTIMAL (Hijau): Terik & Kering
-        suhu = Number((32.5 + Math.random() * 3).toFixed(1)); // Rentang: 32.5°C - 35.5°C
-        kelembapan = Number((38.0 + Math.random() * 10).toFixed(1)); // Rentang: 38% - 48%
+        // OPTIMAL: Panas, Kering, Terik Matahari
+        suhu = Number((32.5 + Math.random() * 3).toFixed(1));
+        kelembapan = Number((38.0 + Math.random() * 10).toFixed(1));
+        cahaya = Number((75.0 + Math.random() * 20).toFixed(1));
       } else if (rollDice < 0.66) {
-        // 2. Memicu Kondisi KRITIS (Merah): Dingin atau Sangat Lembab
-        suhu = Number((23.0 + Math.random() * 2.5).toFixed(1)); // Rentang: 23°C - 25.5°C
-        kelembapan = Number((76.0 + Math.random() * 10).toFixed(1)); // Rentang: 76% - 86%
+        // KRITIS: Dingin, Lembab, Mendung Gelap
+        suhu = Number((23.0 + Math.random() * 2.5).toFixed(1));
+        kelembapan = Number((76.0 + Math.random() * 10).toFixed(1));
+        cahaya = Number((15.0 + Math.random() * 15).toFixed(1));
       } else {
-        // 3. Memicu Kondisi STABIL (Kuning): Normal / Transisi
-        suhu = Number((27.0 + Math.random() * 4).toFixed(1)); // Rentang: 27°C - 31°C
-        kelembapan = Number((52.0 + Math.random() * 15).toFixed(1)); // Rentang: 52% - 67%
+        // STABIL: Normal
+        suhu = Number((27.0 + Math.random() * 4).toFixed(1));
+        kelembapan = Number((52.0 + Math.random() * 15).toFixed(1));
+        cahaya = Number((45.0 + Math.random() * 20).toFixed(1));
       }
 
       const newData: WeatherData = {
         suhu,
         kelembapan,
+        cahaya,
         timestamp: new Date().toISOString(),
       };
 

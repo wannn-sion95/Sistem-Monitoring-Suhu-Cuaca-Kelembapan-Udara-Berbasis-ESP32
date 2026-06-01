@@ -29,8 +29,8 @@
 :root {
   --bg-base: #f8fafc; 
   --bg-card: #fdfdfd; 
-  --border-subtle: #232723;
-  --text-primary: #0f172a;
+  --border-subtle: #bbcbbb;
+  --text-primary: #030303;
 }
 
 body {
