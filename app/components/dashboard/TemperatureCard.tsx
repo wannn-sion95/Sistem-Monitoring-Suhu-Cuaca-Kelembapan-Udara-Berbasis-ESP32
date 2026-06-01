@@ -78,12 +78,13 @@ function CircularProgress({ value }: { value: number }) {
         fill="none"
         strokeWidth="10"
         strokeLinecap="round"
-        strokeDasharray={`${progressLength} ${CIRC - progressLength}`}
+        stroke={
+          strokeColor
+        } /* <--- TARUH WARNANYA DI SINI (BUKAN DI DALAM ANIMATE) */
         transform={`rotate(-135 ${CX} ${CY})`}
         initial={{ strokeDasharray: `0 ${CIRC}` }}
         animate={{
           strokeDasharray: `${progressLength} ${CIRC - progressLength}`,
-          stroke: strokeColor,
         }}
         transition={{ duration: 1.2, ease: "easeOut" }}
       />

@@ -27,10 +27,9 @@
 }
 
 :root {
-  /* Tema Terang Bersih ala Aplikasi Cuaca Standard */
-  --bg-base: #f8fafc; /* Latar belakang abu-abu sangat muda */
-  --bg-card: #ffffff; /* Kartu warna putih solid */
-  --border-subtle: #e2e8f0;
+  --bg-base: #f8fafc; 
+  --bg-card: #fdfdfd; 
+  --border-subtle: #232723;
   --text-primary: #0f172a;
 }
 
@@ -41,12 +40,11 @@ body {
   min-height: 100vh;
 }
 
-/* Kartu Putih Solid tanpa Blur/Kaca */
 .glass-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 1.5rem;
   box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 4px 6px -1px rgba(135, 53, 53, 0.05),
     0 2px 4px -2px rgba(0, 0, 0, 0.05);
 }

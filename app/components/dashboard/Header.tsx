@@ -40,7 +40,7 @@ export default function Header({
           </div>
 
           <div className="hidden sm:block">
-            <p className="font-display text-sm font-extrabold tracking-widest text-slate-100 leading-none">
+            <p className="font-display text-sm font-extrabold tracking-widest text-slate-700 leading-none">
               ERK GROUP
             </p>
             <p className="font-display text-[10px] font-medium tracking-[0.2em] text-slate-500 mt-0.5 uppercase">
@@ -88,7 +88,7 @@ export default function Header({
 
           <button
             onClick={onRefresh}
-            className="group flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800/60 ring-1 ring-slate-700/50 text-slate-400 hover:bg-slate-700/60 hover:text-cyan-400 transition-all duration-200"
+            className="group flex h-8 w-8 items-center justify-center rounded-lg bg-slate-150/60 ring-1 ring-slate-700/50 text-slate-700 hover:bg-slate-300/60 hover:text-slate-700 transition-all duration-200"
             aria-label="Refresh data"
           >
             <RefreshCw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" />
