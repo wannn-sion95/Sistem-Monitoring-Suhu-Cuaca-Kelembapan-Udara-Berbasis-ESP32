@@ -79,8 +79,9 @@ export default function StatusCard({ data, isLoading }: StatusCardProps) {
         </p>
       </div>
 
-      <div className="flex items-center justify-between mt-2 pt-4 border-t border-slate-100">
-        <div className="flex gap-4">
+      {/* Bagian Bawah: Diperbarui agar Responsive & Tidak Berantakan di HP */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-2 pt-4 border-t border-slate-100 gap-3">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-1.5 text-slate-600">
             <Thermometer className="h-4 w-4" />
             <span className="font-bold">{data?.suhu ?? "--"}°C</span>
@@ -90,7 +91,7 @@ export default function StatusCard({ data, isLoading }: StatusCardProps) {
             <span className="font-bold">{data?.kelembapan ?? "--"}%</span>
           </div>
           {/* Tambahan Info Cahaya */}
-          <div className="flex items-center gap-1.5 text-slate-600 border-l border-slate-200 pl-4">
+          <div className="flex items-center gap-1.5 text-slate-600 border-l border-slate-200 pl-3">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -116,7 +117,7 @@ export default function StatusCard({ data, isLoading }: StatusCardProps) {
             <span className="font-bold">{data?.cahaya ?? "--"}%</span>
           </div>
         </div>
-        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap">
           LAMPU ALAT: <span className={config.textClass}>{ledText}</span>
         </div>
       </div>
