@@ -2,12 +2,12 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ERK Group · Tambak Garam IoT",
-  description: "Dashboard pemantauan kondisi cuaca tambak garam",
+  title: "ERK Group · Tambak Garam",
+  description: "Pemantauan kondisi cuaca tambak garam · real-time",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f8fafc",
+  themeColor: "#FAF6EE",
   colorScheme: "light",
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id">
-      <body className="antialiased bg-slate-50">{children}</body>
+      <body className="dotted-bg">{children}</body>
     </html>
   );
 }
