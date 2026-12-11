@@ -4,149 +4,118 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useRef } from "react";
 
-// ── Components ────────────────────────────────────────────────────────────────
 import Header from "./components/dashboard/Header";
 import StatusCard from "./components/dashboard/StatusCard";
 import TemperatureCard from "./components/dashboard/TemperatureCard";
 import HumidityCard from "./components/dashboard/HumidityCard";
+import LightCard from "./components/dashboard/LightCard";
 import AnalyticsCard from "./components/dashboard/AnalyticsCard";
 import Footer from "./components/dashboard/Footer";
 import ErrorBanner from "./components/ui/ErrorBanner";
 
-// ── Hook ──────────────────────────────────────────────────────────────────────
 import { useWeatherData } from "@/hooks/useWeatherData";
 
-// ─── Framer Motion Variants ───────────────────────────────────────────────────
-
-/** Grid wrapper: stagger children in */
-const gridVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.15,
-    },
-  },
+const fadeUp = {
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
 };
-
-/** Each card: fade + slide up */
-const cardVariants = {
-  hidden: { opacity: 0, y: 28, scale: 0.97 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring" as const,
-      stiffness: 280,
-      damping: 26,
-    },
-  },
-};
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
   const { data, history, isLoading, isError, lastUpdated, refresh } =
     useWeatherData();
 
-  // Keep a one-step-back snapshot for trend arrows
-  const prevDataRef = useRef<{ suhu: number; kelembapan: number } | null>(null);
+  const prevDataRef = useRef<{
+    suhu: number;
+    kelembapan: number;
+    cahaya: number;
+  } | null>(null);
   const previousData = prevDataRef.current;
   if (data) {
-    prevDataRef.current = { suhu: data.suhu, kelembapan: data.kelembapan };
+    prevDataRef.current = {
+      suhu: data.suhu,
+      kelembapan: data.kelembapan,
+      cahaya: data.cahaya,
+    };
   }
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* ── Header ── */}
       <Header
         lastUpdated={lastUpdated}
         isConnected={!isError}
         onRefresh={refresh}
       />
 
-      {/* ── Main ── */}
-      <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl flex flex-col gap-6">
-          {/* ── Error banner ── */}
+      <main className="flex-1 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+          {/* ── Hero ── */}
+          <motion.header
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col gap-3"
+          >
+            <p className="eyebrow">Tambak Garam · Pemantauan Real-time</p>
+            <h1 className="font-display text-4xl leading-[1.05] tracking-tight text-ink sm:text-5xl">
+              Kondisi tambak{" "}
+              <em className="italic text-sea">saat ini</em>
+            </h1>
+            <p className="max-w-xl text-sm text-ink-3">
+              Data sensor ESP32 · diperbarui otomatis setiap 5 detik dari backend
+            </p>
+          </motion.header>
+
+          {/* ── Error ── */}
           <AnimatePresence>
             {isError && <ErrorBanner onRetry={refresh} />}
           </AnimatePresence>
 
-          {/* ── Page title ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.05 }}
-            className="flex flex-col gap-0.5"
-          >
-            <p className="font-display text-[10px] font-600 uppercase tracking-[0.35em] text-slate-600">
-              Pemantauan Real-time
-            </p>
-            <h1 className="font-display text-2xl font-800 tracking-tight text-slate-900">
-              Kondisi Suhu Cuaca{" "}
-              <span className="text-blue-600">Tambak Garam</span>
-            </h1>
+          {/* ── Status hero (full width) ── */}
+          <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.1 }}>
+            <StatusCard data={data} isLoading={isLoading} />
           </motion.div>
 
-          {/* ── Bento Grid ── */}
-          <motion.div
-            variants={gridVariants}
-            initial="hidden"
-            animate="visible"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            {/* ── Status Card — wide (2 cols) ── */}
-            <motion.div
-              variants={cardVariants}
-              className="sm:col-span-2 lg:col-span-2"
-            >
-              <StatusCard data={data} isLoading={isLoading} />
-            </motion.div>
-
-            {/* ── Temperature Card ── */}
-            <motion.div variants={cardVariants}>
+          {/* ── Three metric cards ── */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.2 }}>
               <TemperatureCard
                 suhu={data?.suhu ?? null}
                 previousSuhu={previousData?.suhu ?? null}
                 isLoading={isLoading}
               />
             </motion.div>
-
-            {/* ── Humidity Card ── */}
-            <motion.div variants={cardVariants}>
+            <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.3 }}>
               <HumidityCard
                 kelembapan={data?.kelembapan ?? null}
                 previouskelembapan={previousData?.kelembapan ?? null}
                 isLoading={isLoading}
               />
             </motion.div>
-
-            {/* ── Analytics Card — full width ── */}
-            <motion.div
-              variants={cardVariants}
-              className="sm:col-span-2 lg:col-span-4"
-            >
-              <AnalyticsCard history={history} />
+            <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.4 }}>
+              <LightCard
+                cahaya={data?.cahaya ?? null}
+                previousCahaya={previousData?.cahaya ?? null}
+                isLoading={isLoading}
+              />
             </motion.div>
+          </div>
+
+          {/* ── Analytics ── */}
+          <motion.div {...fadeUp} transition={{ duration: 0.6, delay: 0.5 }}>
+            <AnalyticsCard history={history} />
           </motion.div>
 
-          {/* ── Data stream info ── */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.6 }}
-            className="flex items-center justify-center gap-2 text-[11px] font-display text-slate-700"
-          >
-            <span className="h-1 w-1 rounded-full bg-cyan-900/50" />
-            <span>Data diperbarui otomatis setiap 5 detik dari Backend</span>
-            <span className="h-1 w-1 rounded-full bg-cyan-900/50" />
-          </motion.div>
+          {/* ── Footer note ── */}
+          <div className="mt-2 flex items-center justify-center gap-2 text-[11px] text-ink-3">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inset-0 animate-ping rounded-full bg-moss opacity-40" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-moss" />
+            </span>
+            <span>Tersinkronisasi · data dari backend Go via Ngrok</span>
+          </div>
         </div>
       </main>
 
-      {/* ── Footer ── */}
       <Footer />
     </div>
   );
