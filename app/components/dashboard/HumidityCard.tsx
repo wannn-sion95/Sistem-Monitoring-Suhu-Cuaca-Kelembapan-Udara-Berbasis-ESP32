@@ -10,83 +10,63 @@ interface HumidityCardProps {
 }
 
 export default function HumidityCard({
-  kelembapan,
-  previouskelembapan,
-  isLoading,
+  kelembapan, previouskelembapan, isLoading,
 }: HumidityCardProps) {
   if (isLoading)
-    return <div className="glass-card h-64 animate-pulse bg-slate-100" />;
+    return <div className="surface h-64 animate-pulse bg-paper-2/60" />;
 
-  const value = kelembapan ?? 0;
-  let label = "Kering";
-  let color = "text-orange-600";
-  let barColor = "bg-orange-500";
-  if (value >= 75) {
-    label = "Sangat Lembab";
-    color = "text-red-600";
-    barColor = "bg-red-500";
-  } else if (value >= 60) {
-    label = "Lembab";
-    color = "text-blue-600";
-    barColor = "bg-blue-500";
-  } else if (value >= 40) {
-    label = "Normal";
-    color = "text-green-600";
-    barColor = "bg-green-500";
-  }
+  const v = kelembapan ?? 0;
+  let label = "Kering", color = "text-sun", bar = "bg-sun";
+  if (v >= 75)      { label = "Sangat Lembab"; color = "text-coral"; bar = "bg-coral"; }
+  else if (v >= 60) { label = "Lembab";        color = "text-sea";   bar = "bg-sea";   }
+  else if (v >= 40) { label = "Normal";        color = "text-moss";  bar = "bg-moss";  }
 
-  const delta = previouskelembapan !== null ? value - previouskelembapan : 0;
+  const d = previouskelembapan !== null ? v - previouskelembapan : 0;
 
   return (
-    <motion.div className="glass-card p-6 flex flex-col h-full justify-between">
-      <div className="flex justify-between items-start">
+    <div className="surface flex h-full flex-col gap-4 p-5">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2 bg-blue-50 rounded-lg">
-            <Droplets className="h-5 w-5 text-blue-500" />
-          </div>
+          <Droplets className={`h-4 w-4 ${color}`} strokeWidth={1.75} />
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Kelembapan Udara
-            </p>
-            <p className={`text-sm font-bold ${color}`}>{label}</p>
+            <p className="eyebrow">Kelembapan</p>
+            <p className={`text-xs font-semibold ${color}`}>{label}</p>
           </div>
         </div>
-
-        {/* Trend */}
-        <div className="flex items-center gap-1 text-xs font-bold text-slate-500">
-          {Math.abs(delta) < 0.5 ? (
+        <div className="flex items-center gap-1 text-[11px] font-medium text-ink-3">
+          {Math.abs(d) < 0.5 ? (
             <Minus className="h-3 w-3" />
-          ) : delta > 0 ? (
-            <TrendingUp className="h-3 w-3 text-red-500" />
+          ) : d > 0 ? (
+            <TrendingUp className="h-3 w-3 text-coral" />
           ) : (
-            <TrendingDown className="h-3 w-3 text-green-500" />
+            <TrendingDown className="h-3 w-3 text-sea" />
           )}
-          {Math.abs(delta).toFixed(1)}%
+          {Math.abs(d).toFixed(1)}%
         </div>
       </div>
 
-      <div className="flex items-baseline gap-1 my-4">
-        <p className={`text-6xl font-black tracking-tighter ${color}`}>
-          {value.toFixed(1)}
+      <div className="my-2 flex items-baseline gap-1">
+        <p className={`numeric text-5xl font-medium tracking-tight ${color}`}>
+          {v.toFixed(1)}
         </p>
-        <p className="text-xl font-bold text-slate-400">%</p>
+        <p className="text-base font-medium text-ink-3">%</p>
       </div>
 
-      <div className="space-y-2">
-        <div className="flex justify-between text-xs font-bold text-slate-400">
+      <div className="mt-auto space-y-1.5">
+        <div className="flex justify-between text-[10px] font-medium text-ink-4">
           <span>0%</span>
-          <span>Ambang Batas (75%)</span>
+          <span>75% Ambang</span>
           <span>100%</span>
         </div>
-        <div className="h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+        <div className="h-1.5 overflow-hidden rounded-full bg-paper-2">
           <motion.div
-            className={`h-full ${barColor}`}
+            className={`h-full rounded-full ${bar}`}
             initial={{ width: 0 }}
-            animate={{ width: `${value}%` }}
-            transition={{ duration: 0.5 }}
+            animate={{ width: `${Math.min(v, 100)}%` }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
