@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw, Waves } from "lucide-react";
+import { Activity, RefreshCw, Waves } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface HeaderProps {
@@ -9,71 +9,43 @@ interface HeaderProps {
   onRefresh: () => void;
 }
 
-export default function Header({
-  lastUpdated,
-  isConnected,
-  onRefresh,
-}: HeaderProps) {
+export default function Header({ lastUpdated, isConnected, onRefresh }: HeaderProps) {
   const timeString = lastUpdated
-    ? lastUpdated.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      })
+    ? lastUpdated.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
     : "--:--:--";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/5 bg-[#09090B]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand */}
+        
+        {/* Logo & Brand */}
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sea/10 ring-1 ring-sea/15">
-            <Waves className="h-4 w-4 text-sea" strokeWidth={1.75} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-white/10">
+            <Waves className="h-5 w-5 text-cyan-400" />
           </div>
-          <div className="flex flex-col leading-none">
-            <span className="font-display text-lg tracking-tight text-ink">
-              ERK Group
-            </span>
-            <span className="mt-1 font-sans text-[9px] font-medium uppercase tracking-[0.18em] text-ink-3">
-              Tambak Garam
-            </span>
+          <div>
+            <h1 className="text-sm font-semibold tracking-wide text-white">ERK GROUP</h1>
+            <p className="text-[10px] font-medium text-slate-400 tracking-wider uppercase">Tambak Garam IoT</p>
           </div>
         </div>
 
-        {/* Right cluster */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className="hidden font-mono text-xs text-ink-2 sm:inline">
-            {timeString}
-          </span>
-
-          <div
-            className={`flex items-center gap-1.5 rounded-full px-2 py-1 ring-1 ${
-              isConnected
-                ? "bg-moss/10 ring-moss/25"
-                : "bg-coral/10 ring-coral/25"
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isConnected ? "bg-moss" : "bg-coral"
-              }`}
-            />
-            <span
-              className={`hidden text-[10px] font-semibold uppercase tracking-wider sm:inline ${
-                isConnected ? "text-moss" : "text-coral"
-              }`}
-            >
-              {isConnected ? "Live" : "Offline"}
+        {/* Right Side */}
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
+            <span className="relative flex h-2 w-2">
+              {isConnected && <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>}
+              <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
             </span>
+            <span className="text-xs font-mono text-slate-300">{timeString}</span>
           </div>
 
           <motion.button
-            whileTap={{ scale: 0.94 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={onRefresh}
-            aria-label="Refresh data"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-ink-3 transition-colors hover:border-line-strong hover:text-sea"
+            className="p-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
           >
-            <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
+            <RefreshCw className="h-4 w-4" />
           </motion.button>
         </div>
       </div>
