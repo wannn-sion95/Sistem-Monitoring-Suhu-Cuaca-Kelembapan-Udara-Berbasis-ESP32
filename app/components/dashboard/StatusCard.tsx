@@ -7,6 +7,7 @@ import {
   Activity,
   Thermometer,
   Droplets,
+  Sun,
 } from "lucide-react";
 import { WeatherData, StatusConfig, getStatus } from "@/types/weather";
 
@@ -15,112 +16,151 @@ interface StatusCardProps {
   isLoading: boolean;
 }
 
+const STATUS_STYLES = {
+  OPTIMAL: {
+    Icon: CheckCircle2,
+    text: "text-moss",
+    tint: "bg-moss/10",
+    ring: "ring-moss/20",
+    dot: "bg-moss",
+  },
+  STABIL: {
+    Icon: Activity,
+    text: "text-sun",
+    tint: "bg-sun/10",
+    ring: "ring-sun/20",
+    dot: "bg-sun",
+  },
+  KRITIS: {
+    Icon: AlertTriangle,
+    text: "text-coral",
+    tint: "bg-coral/10",
+    ring: "ring-coral/20",
+    dot: "bg-coral",
+  },
+} as const;
+
+const FALLBACK: StatusConfig = {
+  type: "STABIL",
+  label: "MENUNGGU",
+  sublabel: "Menghubungkan ke alat...",
+  instruction: "Sistem sedang menyiapkan koneksi sensor",
+  textClass: "",
+  borderClass: "",
+  bgClass: "",
+  iconColor: "",
+};
+
 export default function StatusCard({ data, isLoading }: StatusCardProps) {
-  if (isLoading)
-    return <div className="glass-card h-64 animate-pulse bg-slate-100" />;
+  if (isLoading) {
+    return <div className="surface h-64 animate-pulse bg-paper-2/60" />;
+  }
 
   const config: StatusConfig = data
     ? getStatus(data.suhu, data.kelembapan, data.cahaya)
-    : {
-        type: "STABIL",
-        label: "MENUNGGU",
-        sublabel: "Koneksi ke alat...",
-        instruction: "Sistem sedang menghubungkan...",
-        textClass: "text-slate-700",
-        borderClass: "border-slate-200",
-        bgClass: "bg-slate-50",
-        iconColor: "text-slate-500",
-      };
+    : FALLBACK;
 
-  const isCritical = config.type === "KRITIS";
-  const isOptimal = config.type === "OPTIMAL";
-  const ledText = isOptimal ? "HIJAU" : isCritical ? "MERAH" : "KUNING";
+  const style =
+    STATUS_STYLES[config.type as keyof typeof STATUS_STYLES] ??
+    STATUS_STYLES.STABIL;
+  const { Icon } = style;
 
   return (
-    <motion.div
-      className={`glass-card p-6 border-l-8 ${config.borderClass} flex flex-col h-full justify-between gap-4`}
-    >
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
-            Status Tambak
-          </p>
-          <h2
-            className={`text-3xl font-black tracking-tight ${config.textClass}`}
-          >
-            {config.label}
-          </h2>
-          <p className="text-sm font-medium text-slate-500 mt-1">
+    <motion.div className="surface relative overflow-hidden p-6 sm:p-8">
+      {/* Decorative gradient corner */}
+      <div
+        className={`pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full ${style.tint} blur-3xl opacity-60`}
+        aria-hidden
+      />
+
+      <div className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
+        {/* Left: narrative */}
+        <div className="flex flex-col gap-5">
+          <p className="eyebrow">Status tambak saat ini</p>
+
+          <div className="flex items-baseline gap-4">
+            <h2
+              className={`font-display text-6xl leading-[0.9] tracking-tight sm:text-7xl ${style.text}`}
+            >
+              {config.label}
+            </h2>
+            <span
+              className={`mb-2 h-2 w-2 rounded-full ${style.dot} ${config.type === "KRITIS" ? "animate-blink-slow" : ""}`}
+            />
+          </div>
+
+          <p className="max-w-md text-[15px] leading-relaxed text-ink-2">
             {config.sublabel}
           </p>
-        </div>
-        <div className={`p-4 rounded-2xl ${config.bgClass}`}>
-          {isOptimal ? (
-            <CheckCircle2 className={`h-10 w-10 ${config.iconColor}`} />
-          ) : isCritical ? (
-            <AlertTriangle
-              className={`h-10 w-10 ${config.iconColor} ${isCritical ? "animate-blink-slow" : ""}`}
-            />
-          ) : (
-            <Activity className={`h-10 w-10 ${config.iconColor}`} />
-          )}
-        </div>
-      </div>
 
-      {/* Kotak Instruksi Perintah */}
-      <div
-        className={`p-4 rounded-xl border ${config.borderClass} ${config.bgClass}`}
-      >
-        <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-1">
-          Tindakan Petani:
-        </p>
-        <p className={`text-base font-bold ${config.textClass}`}>
-          {config.instruction}
-        </p>
-      </div>
+          <div className="inline-flex w-fit items-center gap-3 rounded-lg border border-line bg-paper-2/60 px-4 py-2.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-3">
+              Tindakan
+            </span>
+            <span className="text-sm font-semibold text-ink">
+              {config.instruction}
+            </span>
+          </div>
+        </div>
 
-      {/* Bagian Bawah: Diperbarui agar Responsive & Tidak Berantakan di HP */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mt-2 pt-4 border-t border-slate-100 gap-3">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-1.5 text-slate-600">
-            <Thermometer className="h-4 w-4" />
-            <span className="font-bold">{data?.suhu ?? "--"}°C</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-slate-600">
-            <Droplets className="h-4 w-4" />
-            <span className="font-bold">{data?.kelembapan ?? "--"}%</span>
-          </div>
-          {/* Tambahan Info Cahaya */}
-          <div className="flex items-center gap-1.5 text-slate-600 border-l border-slate-200 pl-3">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="lucide lucide-sun"
+        {/* Right: icon */}
+        <div className="hidden items-center justify-center md:flex">
+          <div className="relative">
+            {config.type === "KRITIS" && (
+              <span
+                className={`absolute inset-0 animate-pulse-ring rounded-full ${style.tint}`}
+                aria-hidden
+              />
+            )}
+            <div
+              className={`relative flex h-32 w-32 items-center justify-center rounded-full ${style.tint} ring-1 ${style.ring}`}
             >
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2" />
-              <path d="M12 20v2" />
-              <path d="m4.93 4.93 1.41 1.41" />
-              <path d="m17.66 17.66 1.41 1.41" />
-              <path d="M2 12h2" />
-              <path d="M20 12h2" />
-              <path d="m6.34 17.66-1.41 1.41" />
-              <path d="m19.07 4.93-1.41 1.41" />
-            </svg>
-            <span className="font-bold">{data?.cahaya ?? "--"}%</span>
+              <Icon className={`h-14 w-14 ${style.text}`} strokeWidth={1.5} />
+            </div>
           </div>
         </div>
-        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 whitespace-nowrap">
-          LAMPU ALAT: <span className={config.textClass}>{ledText}</span>
-        </div>
+      </div>
+
+      {/* Bottom: metric strip */}
+      <div className="relative mt-8 grid grid-cols-3 gap-4 border-t border-line pt-6 sm:gap-6">
+        <Stat
+          icon={<Thermometer className="h-3.5 w-3.5" />}
+          label="Suhu"
+          value={data ? `${data.suhu.toFixed(1)}°C` : "--"}
+        />
+        <Stat
+          icon={<Droplets className="h-3.5 w-3.5" />}
+          label="Kelembapan"
+          value={data ? `${data.kelembapan.toFixed(1)}%` : "--"}
+        />
+        <Stat
+          icon={<Sun className="h-3.5 w-3.5" />}
+          label="Cahaya"
+          value={data ? `${data.cahaya.toFixed(1)}%` : "--"}
+        />
       </div>
     </motion.div>
+  );
+}
+
+function Stat({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-1.5 text-ink-3">
+        {icon}
+        <span className="text-[10px] font-semibold uppercase tracking-wider">
+          {label}
+        </span>
+      </div>
+      <span className="numeric text-xl font-medium text-ink">{value}</span>
+    </div>
   );
 }
