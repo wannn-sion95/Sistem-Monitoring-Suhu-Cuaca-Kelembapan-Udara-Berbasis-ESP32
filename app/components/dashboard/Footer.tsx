@@ -1,6 +1,6 @@
 "use client";
 
-import { Waves } from "lucide-react";
+import { Waves, ArrowUpRight } from "lucide-react";
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg
@@ -17,45 +17,37 @@ const GithubIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const SOCIALS = [
-  {
-    icon: <GithubIcon className="h-4 w-4" />,
-    label: "GitHub",
-    href: "https://github.com/wannn-sion95/Sistem-Monitoring-Suhu-Cuaca-Kelembapan-Udara-Berbasis-ESP32",
-  },
-];
-
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-8 border-t border-slate-200 bg-white px-6 py-5">
-      <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex flex-col items-center sm:items-start gap-1">
+    <footer className="mt-10 border-t border-slate-200/90 bg-white px-4 py-5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+        <div className="flex flex-col items-center gap-1 sm:items-start">
           <div className="flex items-center gap-2">
-            <Waves className="h-4 w-4 text-blue-500" />
-            <span className="font-display text-sm font-bold tracking-wide text-slate-800">
+            <Waves className="h-4 w-4 text-sky-600" />
+            <span className="text-sm font-extrabold tracking-tight text-slate-900">
               ERK Group
             </span>
+            <span className="font-mono-data text-[10px] font-semibold text-slate-400">
+              · ESP32 Telemetry
+            </span>
           </div>
-          <p className="font-display text-[11px] font-medium text-slate-500 text-center sm:text-left">
+          <p className="text-center text-xs text-slate-500 sm:text-left">
             © {year} ERK Group · Tugas Akhir Praktikum Mikroprosesor & Antarmuka
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {SOCIALS.map(({ icon, label, href }) => (
-            <a
-              key={label}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-              className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 ring-1 ring-slate-200 text-slate-500 hover:bg-blue-50 hover:text-blue-600 hover:ring-blue-200 transition-all duration-200"
-            >
-              {icon}
-            </a>
-          ))}
-        </div>
+
+        <a
+          href="https://github.com/wannn-sion95/Sistem-Monitoring-Suhu-Cuaca-Kelembapan-Udara-Berbasis-ESP32"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+        >
+          <GithubIcon className="h-3.5 w-3.5" />
+          <span>Repositori GitHub</span>
+          <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+        </a>
       </div>
     </footer>
   );
