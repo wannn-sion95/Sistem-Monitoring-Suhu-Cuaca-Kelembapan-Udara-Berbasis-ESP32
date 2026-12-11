@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, animate } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { Sun, TrendingUp, TrendingDown, Minus } from "lucide-react";
 
 interface LightCardProps {
@@ -9,62 +10,221 @@ interface LightCardProps {
   isLoading: boolean;
 }
 
-export default function LightCard({
-  cahaya, previousCahaya, isLoading,
-}: LightCardProps) {
-  if (isLoading)
-    return <div className="surface h-64 animate-pulse bg-paper-2/60" />;
+function AnimatedNumber({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
 
-  const v = cahaya ?? 0;
-  let label = "Mendung", color = "text-ink-3", bar = "bg-ink-4";
-  if (v >= 70)      { label = "Sangat Terik"; color = "text-gold";  bar = "bg-gold";  }
-  else if (v >= 40) { label = "Cerah";        color = "text-sun";   bar = "bg-sun";   }
-  else if (v >= 20) { label = "Redup";        color = "text-sun";   bar = "bg-sun";   }
-
-  const d = previousCahaya !== null ? v - previousCahaya : 0;
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const from = parseFloat(node.textContent || "0");
+    if (Number.isNaN(from)) {
+      node.textContent = value.toFixed(1);
+      return;
+    }
+    const ctrl = animate(from, value, {
+      duration: 0.7,
+      ease: "easeOut",
+      onUpdate(v) {
+        node.textContent = v.toFixed(1);
+      },
+    });
+    return () => ctrl.stop();
+  }, [value]);
 
   return (
-    <div className="surface flex h-full flex-col gap-4 p-5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Sun className={`h-4 w-4 ${color}`} strokeWidth={1.75} />
+    <span ref={ref} className="font-mono-data">
+      {value.toFixed(1)}
+    </span>
+  );
+}
+
+function MiniArcGauge({
+  percentage,
+  strokeColor,
+}: {
+  percentage: number;
+  strokeColor: string;
+}) {
+  const r = 30;
+  const circ = 2 * Math.PI * r;
+  const arc = circ * 0.75;
+  const clamped = Math.min(Math.max(percentage, 0), 100);
+  const progress = (arc * clamped) / 100;
+
+  return (
+    <svg viewBox="0 0 80 80" className="h-20 w-20 shrink-0">
+      <circle
+        cx="40"
+        cy="40"
+        r={r}
+        fill="none"
+        stroke="#e2e8f0"
+        strokeWidth="7"
+        strokeDasharray={`${arc} ${circ}`}
+        strokeLinecap="round"
+        transform="rotate(135 40 40)"
+      />
+      <motion.circle
+        cx="40"
+        cy="40"
+        r={r}
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="7"
+        strokeLinecap="round"
+        transform="rotate(135 40 40)"
+        initial={{ strokeDasharray: `0 ${circ}` }}
+        animate={{ strokeDasharray: `${progress} ${circ}` }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      />
+      <text
+        x="40"
+        y="44"
+        textAnchor="middle"
+        className="fill-slate-500 font-mono-data text-[11px] font-bold"
+      >
+        LUX
+      </text>
+    </svg>
+  );
+}
+
+export default function LightCard({
+  cahaya,
+  previousCahaya,
+  isLoading,
+}: LightCardProps) {
+  if (isLoading) {
+    return (
+      <div className="telemetry-card h-56 animate-pulse bg-white p-5">
+        <div className="h-4 w-28 rounded bg-slate-200" />
+        <div className="mt-6 h-12 w-32 rounded bg-slate-200" />
+        <div className="mt-8 h-3 w-full rounded bg-slate-100" />
+      </div>
+    );
+  }
+
+  const value = cahaya ?? 0;
+  const clamped = Math.min(Math.max(value, 0), 100);
+
+  const state =
+    value >= 70
+      ? {
+          label: "Sangat Terik",
+          badge: "bg-amber-50 text-amber-800 ring-amber-200",
+          accent: "text-amber-600",
+          bar: "bg-amber-500",
+          stroke: "#f59e0b",
+          iconBg: "bg-amber-50 text-amber-600",
+          note: "Penyinaran maksimal untuk panen",
+        }
+      : value >= 40
+        ? {
+            label: "Cerah",
+            badge: "bg-yellow-50 text-yellow-800 ring-yellow-200",
+            accent: "text-yellow-600",
+            bar: "bg-yellow-500",
+            stroke: "#eab308",
+            iconBg: "bg-yellow-50 text-yellow-600",
+            note: "Intensitas surya cukup baik",
+          }
+        : value >= 20
+          ? {
+              label: "Redup",
+              badge: "bg-orange-50 text-orange-700 ring-orange-200",
+              accent: "text-orange-500",
+              bar: "bg-orange-400",
+              stroke: "#fb923c",
+              iconBg: "bg-orange-50 text-orange-500",
+              note: "Berawan / menjelang sore",
+            }
+          : {
+              label: "Mendung / Gelap",
+              badge: "bg-slate-100 text-slate-600 ring-slate-200",
+              accent: "text-slate-500",
+              bar: "bg-slate-400",
+              stroke: "#64748b",
+              iconBg: "bg-slate-100 text-slate-500",
+              note: "Minim radiasi matahari",
+            };
+
+  const delta = previousCahaya !== null ? value - previousCahaya : 0;
+
+  return (
+    <div className="telemetry-card flex h-full flex-col justify-between p-5">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${state.iconBg}`}>
+            <Sun className="h-4.5 w-4.5" />
+          </div>
           <div>
-            <p className="eyebrow">Intensitas Cahaya</p>
-            <p className={`text-xs font-semibold ${color}`}>{label}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Intensitas Cahaya
+            </p>
+            <span
+              className={`mt-0.5 inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-bold ring-1 ring-inset ${state.badge}`}
+            >
+              {state.label}
+            </span>
           </div>
         </div>
-        <div className="flex items-center gap-1 text-[11px] font-medium text-ink-3">
-          {Math.abs(d) < 0.5 ? (
-            <Minus className="h-3 w-3" />
-          ) : d > 0 ? (
-            <TrendingUp className="h-3 w-3 text-sun" />
+
+        {/* Delta Badge */}
+        <div className="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2 py-1 font-mono-data text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/80">
+          {Math.abs(delta) < 0.2 ? (
+            <>
+              <Minus className="h-3 w-3 text-slate-400" />
+              <span>0.0%</span>
+            </>
+          ) : delta > 0 ? (
+            <>
+              <TrendingUp className="h-3 w-3 text-amber-500" />
+              <span className="text-amber-600">+{delta.toFixed(1)}%</span>
+            </>
           ) : (
-            <TrendingDown className="h-3 w-3 text-ink-3" />
+            <>
+              <TrendingDown className="h-3 w-3 text-slate-400" />
+              <span className="text-slate-600">{delta.toFixed(1)}%</span>
+            </>
           )}
-          {Math.abs(d).toFixed(1)}%
         </div>
       </div>
 
-      <div className="my-2 flex items-baseline gap-1">
-        <p className={`numeric text-5xl font-medium tracking-tight ${color}`}>
-          {v.toFixed(1)}
-        </p>
-        <p className="text-base font-medium text-ink-3">%</p>
+      {/* Main Value + Mini Arc Gauge */}
+      <div className="my-4 flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-1">
+          <span className="text-[44px] font-extrabold leading-none tracking-tight text-slate-900">
+            {cahaya !== null ? <AnimatedNumber value={value} /> : "--"}
+          </span>
+          <span className={`font-mono-data text-lg font-bold ${state.accent}`}>
+            %
+          </span>
+        </div>
+        <MiniArcGauge percentage={clamped} strokeColor={state.stroke} />
       </div>
 
-      <div className="mt-auto space-y-1.5">
-        <div className="flex justify-between text-[10px] font-medium text-ink-4">
-          <span>0%</span>
-          <span>70% Terik</span>
-          <span>100%</span>
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-paper-2">
+      {/* Precision Threshold Bar */}
+      <div className="space-y-1.5">
+        <div className="relative h-2 w-full rounded-full bg-slate-100 ring-1 ring-inset ring-slate-200/70">
           <motion.div
-            className={`h-full rounded-full ${bar}`}
+            className={`h-full rounded-full ${state.bar}`}
             initial={{ width: 0 }}
-            animate={{ width: `${Math.min(v, 100)}%` }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ width: `${clamped}%` }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
           />
+          {/* Target sunlight marker at 70% */}
+          <div
+            className="absolute -top-1 bottom-[-4px] w-0.5 rounded-full bg-amber-500"
+            style={{ left: "70%" }}
+            title="Target Terik 70%"
+          />
+        </div>
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-medium text-slate-500">{state.note}</span>
+          <span className="font-mono-data text-[10px] font-semibold text-slate-400">
+            Target 70%
+          </span>
         </div>
       </div>
     </div>
