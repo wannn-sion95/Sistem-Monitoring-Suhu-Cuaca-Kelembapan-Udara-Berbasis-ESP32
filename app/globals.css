@@ -1,0 +1,83 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap");
+@import "tailwindcss";
+
+/*
+  Arah desain: "instrumen lapangan".
+  Dibaca petani di bawah matahari, jadi kontras tinggi, angka besar,
+  dan warna dipakai sebagai informasi (status), bukan hiasan.
+*/
+@theme {
+  --font-display:
+    "Bricolage Grotesque", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  /* Netral: putih garam kebiruan, tinta biru-laut */
+  --color-paper: #edf2f3;
+  --color-surface: #fbfdfd;
+  --color-ink: #10272f;
+  --color-ink-2: #476168;
+  --color-line: #d2dee1;
+
+  /* Identitas sensor */
+  --color-temp: #c93f1f;
+  --color-humid: #1b66a3;
+  --color-light: #946a00;
+
+  /* Pesan galat (tema terang) */
+  --color-alert-bg: #fdf0ed;
+  --color-alert-line: #e9b8ae;
+  --color-alert-ink: #6a1c0f;
+
+  --animate-live: live 2s ease-in-out infinite;
+}
+
+@keyframes live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-humid);
+  outline-offset: 3px;
+}
+
+/* ── Warna status: dipakai di satu tempat saja (batang + kata status) ─── */
+[data-tone="ok"] {
+  --tone: #14946a;
+  --tone-text: #0c6b4c;
+}
+[data-tone="warn"] {
+  --tone: #e3a400;
+  --tone-text: #7d5a00;
+}
+[data-tone="bad"] {
+  --tone: #cf4326;
+  --tone-text: #a82e16;
+}
+[data-tone="wait"] {
+  --tone: #8aa0a7;
+  --tone-text: #476168;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
