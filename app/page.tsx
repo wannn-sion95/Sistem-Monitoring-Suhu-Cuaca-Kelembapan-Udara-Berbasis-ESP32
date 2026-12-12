@@ -8,7 +8,7 @@ import Readouts from "./components/dashboard/Readouts";
 import HistoryChart from "./components/dashboard/HistoryChart";
 import Insights from "./components/dashboard/Insights";
 import Footer from "./components/dashboard/Footer";
-import ErrorBanner from "./components/ui/ErrorBanner";
+import ErrorBanner from "./components/dashboard/ErrorBanner";
 
 import { useWeatherData } from "@/hooks/useWeatherData";
 
